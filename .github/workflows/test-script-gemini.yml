@@ -1,0 +1,44 @@
+name: Test 3 - Script Gemini
+
+on:
+  workflow_dispatch:
+    inputs:
+      nb_morceaux:
+        description: "Nombre de morceaux d'histoire à écrire"
+        default: "3"
+      mots_par_morceau:
+        description: "Mots visés par morceau"
+        default: "1500"
+      modele:
+        description: "Modèle Gemini"
+        default: "gemini-2.5-flash"
+
+permissions:
+  contents: read
+
+jobs:
+  script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Écrire l'histoire
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ inputs.modele }}
+          NB_MORCEAUX: ${{ inputs.nb_morceaux }}
+          MOTS_PAR_MORCEAU: ${{ inputs.mots_par_morceau }}
+        run: python tests/test_script_gemini.py
+
+      - name: Récupérer les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-script
+          path: out/
+          if-no-files-found: ignore

@@ -1,0 +1,36 @@
+name: Test 4 - Envoi YouTube (privé)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  youtube:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install google-api-python-client google-auth google-auth-httplib2
+
+      - name: Créer une vidéo de test de 10 secondes
+        run: |
+          mkdir -p out
+          ffmpeg -y -f lavfi -i color=c=black:s=1280x720:d=10 -f lavfi -i anullsrc=r=44100:cl=stereo \
+            -t 10 -c:v libx264 -pix_fmt yuv420p -c:a aac out/test_video.mp4
+
+      - name: Envoyer la vidéo en privé
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python tests/test_youtube_upload.py out/test_video.mp4

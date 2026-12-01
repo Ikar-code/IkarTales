@@ -1,0 +1,51 @@
+name: Test 2 - Voix Kokoro
+
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: "Nombre de répétitions du texte (plus = audio plus long)"
+        default: "3"
+      voix:
+        description: "Voix Kokoro (ff_siwis = français)"
+        default: "ff_siwis"
+      langue:
+        description: "Code langue Kokoro (f = français, a = anglais américain)"
+        default: "f"
+
+permissions:
+  contents: read
+
+jobs:
+  voix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances système
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+
+      - name: Installer Kokoro (CPU)
+        run: |
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu torch
+          pip install kokoro soundfile numpy
+
+      - name: Générer la voix
+        env:
+          VOIX: ${{ inputs.voix }}
+          LANG_CODE: ${{ inputs.langue }}
+          REPETITIONS: ${{ inputs.repetitions }}
+        run: python tests/test_voix_kokoro.py
+
+      - name: Récupérer les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-voix
+          path: out/
+          if-no-files-found: ignore

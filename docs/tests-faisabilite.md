@@ -1,6 +1,6 @@
 # Tests de faisabilité
 
-Quatre petits tests indépendants pour mesurer les vrais quotas gratuits avant de construire le pipeline. Chacun est un workflow GitHub Actions qu'on lance **à la main** (rien ne tourne tout seul).
+Cinq petits tests indépendants pour mesurer les vrais quotas gratuits avant de construire le pipeline. Chacun est un workflow GitHub Actions qu'on lance **à la main** (rien ne tourne tout seul).
 
 ## Lancer un test (depuis le téléphone ou l'ordinateur)
 
@@ -14,7 +14,8 @@ Quatre petits tests indépendants pour mesurer les vrais quotas gratuits avant d
 | Test | Secrets | Où les obtenir |
 |---|---|---|
 | 1. Images | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Compte Cloudflare gratuit. L'identifiant de compte est visible dans le tableau de bord. Le jeton se crée dans *My Profile → API Tokens* avec la permission **Workers AI**. |
-| 2. Voix | aucun | |
+| 2. Voix Kokoro | aucun | |
+| 5. Voix Edge | aucun | |
 | 3. Script | `GEMINI_API_KEY` | Google AI Studio (aistudio.google.com), *Get API key*. |
 | 4. YouTube | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | Projet Google Cloud avec l'API *YouTube Data API v3* activée, identifiants OAuth, puis un jeton de rafraîchissement pour la chaîne. Étape la plus longue : à faire ensemble. |
 
@@ -26,10 +27,13 @@ Le dépôt est public : ne mets jamais de clé dans un fichier, uniquement dans 
 2. **Voix (Kokoro, CPU)** : vitesse (rapport calcul/audio) et qualité de la voix française à l'écoute. Le rapport donne une estimation du temps de calcul pour 1 h et 3 h de narration.
 3. **Script (Gemini)** : une « bible » puis plusieurs morceaux qui s'enchaînent en français à la première personne. Mesure : mots obtenus par rapport aux mots demandés, erreurs de quota, durée. Si le modèle par défaut n'existe plus, change l'option *modèle*.
 4. **Envoi YouTube** : une vidéo de 10 secondes envoyée en **privé** par l'API. Dit si l'envoi passe, et le statut obtenu. À supprimer ensuite dans YouTube Studio.
+5. **Voix Edge TTS (français)** : service gratuit et non officiel de Microsoft. Le test envoie 20 paragraphes en requêtes séparées (environ 10 minutes d'audio) avec deux voix françaises, et mesure : si GitHub Actions est bloqué ou non, le nombre d'erreurs, la vitesse, et le type de repères de temps reçus (mot par mot ou par phrase, utile pour les sous-titres). À écouter à côté du Test 2 (Kokoro) pour choisir la voix. Note : `edge-tts` 7.x envoie par défaut des repères par phrase, le script demande explicitement les repères par mot.
 
 ## Ce qui n'a pas pu être exécuté ici
 
 Les scripts ont été écrits et vérifiés pour la syntaxe, mais **pas lancés** : ils ont besoin de tes clés. Les premiers lancements peuvent révéler des ajustements (nom de modèle, paramètres de l'API).
+
+Pour le Test 5, j'ai vérifié que la bibliothèque `edge-tts` (version 7.4.2) accepte bien les paramètres utilisés, et j'ai essayé un appel réel : l'environnement où j'ai écrit le test ne peut pas joindre le service de Microsoft (réseau restreint), donc **le service lui-même n'est pas testé**. Le script, lui, gère correctement l'échec (il le consigne dans le rapport et s'arrête avec une erreur).
 
 ## Étape suivante
 

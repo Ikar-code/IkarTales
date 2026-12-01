@@ -1,0 +1,44 @@
+name: Test 5 - Voix Edge TTS
+
+on:
+  workflow_dispatch:
+    inputs:
+      voix:
+        description: "Voix séparées par des virgules"
+        default: "fr-FR-HenriNeural,fr-FR-DeniseNeural"
+      repetitions:
+        description: "Nombre de paragraphes (20 = environ 10 minutes d'audio)"
+        default: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  voix-edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts
+
+      - name: Générer les voix
+        env:
+          VOIX: ${{ inputs.voix }}
+          REPETITIONS: ${{ inputs.repetitions }}
+        run: python tests/test_voix_edge.py
+
+      - name: Récupérer les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-voix-edge
+          path: out/
+          if-no-files-found: ignore

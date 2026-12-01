@@ -15,6 +15,7 @@
 
 ## 2. Format des vidéos (observé sur les références)
 
+- Choix du 2026-12-01 : les images sont des **pages de BD / manhwa à plusieurs cases** (suite d'images dans une même image), méthode à trancher avec le Test 7.
 - Planches de manhwa générées par IA, empilées en une longue bande verticale qui défile au centre d'un écran 16:9, avec des fenêtres de « système » dessinées dans l'image.
 - Durées observées : de 1 h à environ 3 h 45, souvent en série (« [1-3] »).
 - Titres au gabarit « I Was Ranked LAST in [univers] — Until My System Turned… ».

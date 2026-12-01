@@ -38,7 +38,7 @@ Rien de cela n'est figé : voir [docs/cahier-des-charges.md](docs/cahier-des-cha
 
 - [docs/cahier-des-charges.md](docs/cahier-des-charges.md) : ce qui est validé et ce qui reste une proposition.
 - [docs/decisions.md](docs/decisions.md) : journal des décisions et des risques.
-- [docs/tests-faisabilite.md](docs/tests-faisabilite.md) : comment lancer les six tests et quelles clés préparer.
+- [docs/tests-faisabilite.md](docs/tests-faisabilite.md) : comment lancer les sept tests et quelles clés préparer.
 - [docs/references.md](docs/references.md) : systèmes existants analysés (Manwha-Recap-Kit) et ce qu'on peut en reprendre.
 - `tests/` : scripts des tests de faisabilité.
 - `.github/workflows/` : un workflow par test, à lancer à la main depuis l'onglet Actions.

@@ -7,6 +7,8 @@
 - **2026-12-01** : langue = français ; univers = existants ; tout ce qui concerne le projet va dans ce repo.
 - **2026-12-01** : cadence de départ voulue = 1 vidéo par jour ; cadence prudente proposée = 3 à 4 vidéos d'1 h par semaine au début.
 
+- **2026-12-01 (soir)** : format des images = **pages de BD / manhwa avec plusieurs cases dans une même image** (« une suite d'images sur une même image »), la méthode étant laissée à Claude. Contrainte : le modèle Cloudflare ne sort que des images carrées. Test 7 pour comparer l'assemblage case par case (recommandé : plus de contrôle, cases plus grandes, même personnage mieux tenu par les fiches) et la page unique générée d'un coup. Choix final après les résultats.
+
 ## Risques connus
 
 - **Droits d'auteur (choix assumé).** Les univers existants sont protégés : risque de réclamations, de refus de monétisation, voire de sanctions sur la chaîne. À traiter plus tard (par exemple transformer assez l'histoire, éviter les noms et visuels exacts, ou passer à un univers original si les premiers retours sont mauvais).

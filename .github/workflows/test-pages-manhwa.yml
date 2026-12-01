@@ -1,0 +1,52 @@
+name: Test 7 - Pages de manhwa (plusieurs cases par image)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "assemblage, page_unique ou les_deux"
+        default: "les_deux"
+      nb_pages:
+        description: "Nombre de pages"
+        default: "2"
+      panneaux_par_page:
+        description: "Cases par page pour l'assemblage (1 à 5)"
+        default: "5"
+      fond:
+        description: "Fond de la bande : noir ou blanc"
+        default: "noir"
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer Pillow
+        run: pip install pillow
+
+      - name: Générer les pages
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          NB_PAGES: ${{ inputs.nb_pages }}
+          PANNEAUX_PAR_PAGE: ${{ inputs.panneaux_par_page }}
+          FOND: ${{ inputs.fond }}
+        run: python tests/test_pages_manhwa.py
+
+      - name: Récupérer les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-pages-manhwa
+          path: out/
+          if-no-files-found: ignore

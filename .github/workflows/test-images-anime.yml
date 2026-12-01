@@ -1,0 +1,41 @@
+name: Test 6 - Images anime (style et personnage fixes)
+
+on:
+  workflow_dispatch:
+    inputs:
+      nb_images:
+        description: "Nombre d'images (10 = la séquence complète)"
+        default: "10"
+      steps:
+        description: "Étapes de génération (1 à 8)"
+        default: "4"
+
+permissions:
+  contents: read
+
+jobs:
+  images-anime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Générer les images
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          NB_IMAGES: ${{ inputs.nb_images }}
+          STEPS: ${{ inputs.steps }}
+        run: python tests/test_images_anime.py
+
+      - name: Récupérer les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-images-anime
+          path: out/
+          if-no-files-found: ignore

@@ -1,11 +1,11 @@
 # Tests de faisabilité
 
-Cinq petits tests indépendants pour mesurer les vrais quotas gratuits avant de construire le pipeline. Chacun est un workflow GitHub Actions qu'on lance **à la main** (rien ne tourne tout seul).
+Six petits tests indépendants pour mesurer les vrais quotas gratuits avant de construire le pipeline. Chacun est un workflow GitHub Actions qu'on lance **à la main** (rien ne tourne tout seul).
 
 ## Lancer un test (depuis le téléphone ou l'ordinateur)
 
 1. Ouvre le repo sur GitHub, onglet **Actions**.
-2. Choisis le workflow dans la liste à gauche (Test 1 à Test 4).
+2. Choisis le workflow dans la liste à gauche (Test 1 à Test 6).
 3. **Run workflow**, remplis les options si besoin, valide.
 4. À la fin, ouvre l'exécution : le journal donne le résumé, et les fichiers produits sont dans **Artifacts** (images, audio, textes, rapports JSON).
 
@@ -14,6 +14,7 @@ Cinq petits tests indépendants pour mesurer les vrais quotas gratuits avant de 
 | Test | Secrets | Où les obtenir |
 |---|---|---|
 | 1. Images | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Compte Cloudflare gratuit. L'identifiant de compte est visible dans le tableau de bord. Le jeton se crée dans *My Profile → API Tokens* avec la permission **Workers AI**. |
+| 6. Images anime | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Les mêmes que le Test 1. |
 | 2. Voix Kokoro | aucun | |
 | 5. Voix Edge | aucun | |
 | 3. Script | `GEMINI_API_KEY` | Google AI Studio (aistudio.google.com), *Get API key*. |
@@ -28,6 +29,8 @@ Le dépôt est public : ne mets jamais de clé dans un fichier, uniquement dans 
 3. **Script (Gemini)** : une « bible » puis plusieurs morceaux qui s'enchaînent en français à la première personne. Mesure : mots obtenus par rapport aux mots demandés, erreurs de quota, durée. Si le modèle par défaut n'existe plus, change l'option *modèle*.
 4. **Envoi YouTube** : une vidéo de 10 secondes envoyée en **privé** par l'API. Dit si l'envoi passe, et le statut obtenu. À supprimer ensuite dans YouTube Studio.
 5. **Voix Edge TTS (français)** : service gratuit et non officiel de Microsoft. Le test envoie 20 paragraphes en requêtes séparées (environ 10 minutes d'audio) avec deux voix françaises, et mesure : si GitHub Actions est bloqué ou non, le nombre d'erreurs, la vitesse, et le type de repères de temps reçus (mot par mot ou par phrase, utile pour les sous-titres). À écouter à côté du Test 2 (Kokoro) pour choisir la voix. Note : `edge-tts` 7.x envoie par défaut des repères par phrase, le script demande explicitement les repères par mot.
+
+6. **Images anime (style et personnage fixes)** : suite du Test 1. Le Test 1 a donné des images propres mais de cinq styles différents, avec un héros différent à chaque image (prompts indépendants). Ici, les 10 prompts de la séquence partagent le même bloc de style anime et la même fiche de personnage (garçon, cheveux noirs en pointes, cicatrice sur le sourcil gauche, blazer bleu marine) ; seules la scène et la lumière changent. Mesure : à l'oeil, le héros reste-t-il reconnaissable d'une image à l'autre, et le style reste-t-il stable ? Coût en neurons identique au Test 1 (environ 69 par image). Le prompt de chaque image est enregistré dans `images_anime_rapport.json`. Les images sont carrées (1024×1024) : le format n'est pas réglable avec ce modèle.
 
 ## Ce qui n'a pas pu être exécuté ici
 

@@ -9,6 +9,8 @@
 
 - **2026-12-01 (soir)** : format des images = **pages de BD / manhwa avec plusieurs cases dans une même image** (« une suite d'images sur une même image »), la méthode étant laissée à Claude. Contrainte : le modèle Cloudflare ne sort que des images carrées. Test 7 pour comparer l'assemblage case par case (recommandé : plus de contrôle, cases plus grandes, même personnage mieux tenu par les fiches) et la page unique générée d'un coup. Choix final après les résultats.
 
+- **2026-12-02** : format des images = **page unique** (une seule image générée avec toutes les cases de la page), choix de Lucas après avoir vu les résultats du Test 7. Prochaine étape voulue : vérifier que toute la chaîne marche en un seul essai (Test 8).
+
 ## Risques connus
 
 - **Droits d'auteur (choix assumé).** Les univers existants sont protégés : risque de réclamations, de refus de monétisation, voire de sanctions sur la chaîne. À traiter plus tard (par exemple transformer assez l'histoire, éviter les noms et visuels exacts, ou passer à un univers original si les premiers retours sont mauvais).

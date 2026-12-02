@@ -1,0 +1,81 @@
+name: Test 8 - Pipeline complet en un essai
+
+on:
+  workflow_dispatch:
+    inputs:
+      nb_pages:
+        description: "Nombre de pages (3 pages = environ 1 minute 30 de vidéo)"
+        default: "3"
+      mots_par_page:
+        description: "Mots de narration par page (80 = environ 30 secondes)"
+        default: "80"
+      moteur_voix:
+        description: "Voix : edge ou kokoro"
+        default: "edge"
+      modele_gemini:
+        description: "Modèle Gemini (vide = choisi automatiquement)"
+        default: ""
+      envoyer_youtube:
+        description: "Envoyer la vidéo en privé sur YouTube à la fin ?"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts
+
+      - name: Installer Kokoro (seulement si choisi)
+        if: ${{ inputs.moteur_voix == 'kokoro' }}
+        run: |
+          sudo apt-get install -y espeak-ng
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu torch
+          pip install kokoro soundfile numpy
+
+      - name: Lancer le pipeline
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ inputs.modele_gemini }}
+          NB_PAGES: ${{ inputs.nb_pages }}
+          MOTS_PAR_PAGE: ${{ inputs.mots_par_page }}
+          MOTEUR_VOIX: ${{ inputs.moteur_voix }}
+        run: python tests/test_pipeline_complet.py
+
+      - name: Envoyer la vidéo en privé sur YouTube
+        if: ${{ inputs.envoyer_youtube }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          pip install google-api-python-client google-auth google-auth-httplib2
+          if python tests/test_youtube_upload.py out/pipeline/video_finale.mp4; then
+            echo "- Envoi YouTube (privé) : OK. Supprime la vidéo de test dans YouTube Studio." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Envoi YouTube (privé) : ÉCHEC, voir le journal." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Récupérer les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-pipeline
+          path: out/
+          if-no-files-found: ignore

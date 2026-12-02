@@ -1,11 +1,11 @@
 # Tests de faisabilité
 
-Sept petits tests indépendants pour mesurer les vrais quotas gratuits avant de construire le pipeline. Chacun est un workflow GitHub Actions qu'on lance **à la main** (rien ne tourne tout seul).
+Huit petits tests indépendants pour mesurer les vrais quotas gratuits avant de construire le pipeline. Chacun est un workflow GitHub Actions qu'on lance **à la main** (rien ne tourne tout seul).
 
 ## Lancer un test (depuis le téléphone ou l'ordinateur)
 
 1. Ouvre le repo sur GitHub, onglet **Actions**.
-2. Choisis le workflow dans la liste à gauche (Test 1 à Test 7).
+2. Choisis le workflow dans la liste à gauche (Test 1 à Test 8).
 3. **Run workflow**, remplis les options si besoin, valide.
 4. À la fin, ouvre l'exécution : le journal donne le résumé, et les fichiers produits sont dans **Artifacts** (images, audio, textes, rapports JSON).
 
@@ -16,6 +16,7 @@ Sept petits tests indépendants pour mesurer les vrais quotas gratuits avant de 
 | 1. Images | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Compte Cloudflare gratuit. L'identifiant de compte est visible dans le tableau de bord. Le jeton se crée dans *My Profile → API Tokens* avec la permission **Workers AI**. |
 | 6. Images anime | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Les mêmes que le Test 1. |
 | 7. Pages de manhwa | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Les mêmes que le Test 1. |
+| 8. Pipeline complet | `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GEMINI_API_KEY` (+ `YT_*` si envoi YouTube) | Les mêmes que les Tests 1, 3 et 4. |
 | 2. Voix Kokoro | aucun | |
 | 5. Voix Edge | aucun | |
 | 3. Script | `GEMINI_API_KEY` | Google AI Studio (aistudio.google.com), *Get API key*. |
@@ -36,6 +37,15 @@ Le dépôt est public : ne mets jamais de clé dans un fichier, uniquement dans 
    - **Assemblage** : une image par case, recadrée à un format différent (large, carré, légèrement large) puis empilée en une longue bande verticale avec des marges. Une page de 5 cases fait 1080×4187 px. C'est cette bande qui défilera dans la vidéo.
    - **Page unique** : une seule requête qui demande au modèle de dessiner la page entière avec 4 cases. Moins cher (1 image par page) mais chaque case est petite et la mise en page est aléatoire.
    Les valeurs par défaut produisent 2 pages de chaque méthode, soit 12 images (environ 830 neurons sur 10 000 par jour). Mesure : à l'oeil, quelle méthode donne la page la plus lisible, et le héros reste-t-il reconnaissable d'une case à l'autre ? La logique d'assemblage a été vérifiée avec de fausses images ; le rendu réel du modèle n'a pas pu être testé ici.
+8. **Pipeline complet en un seul essai** : c'est le test à lancer pour savoir si « tout marche d'un coup ». Format retenu le 2026-12-02 : la **page unique** (une image par page avec toutes les cases). Une seule exécution enchaîne :
+   1. **Histoire** : Gemini écrit N pages en JSON (narration française à la première personne + 4 descriptions visuelles en anglais par page). Si aucun modèle n'est imposé, le test choisit tout seul parmi les modèles « flash » les plus récents de l'API et passe au suivant en cas d'échec.
+   2. **Images** : une page unique par page (Cloudflare, style et fiches du Test 6), avec 3 tentatives et un arrêt net si le quota est atteint.
+   3. **Voix** : une piste par page, Edge TTS par défaut ou Kokoro (option du workflow). La voix est l'horloge : une page reste à l'écran le temps de sa narration.
+   4. **Vidéo** : un segment 1280×720 par page (page nette au centre, fond flou, zoom lent) puis assemblage sans réencodage (FFmpeg).
+   5. **Envoi YouTube en privé** : option du workflow (case à cocher, décochée par défaut), à activer quand les trois secrets YouTube sont prêts.
+   Le résultat se lit **directement dans l'onglet résumé de l'exécution** (tableau OK/ÉCHEC par étape avec durées, détail par page), et la vidéo est dans les Artifacts. Par défaut : 3 pages, soit environ 1 min 30 de vidéo. Le résumé donne aussi une extrapolation pour 1 heure de vidéo. Ordre de grandeur à vérifier : à 30 secondes par page, une heure = 120 pages, soit environ 8 300 neurons (69 par image, valeur du Test 6), donc environ 83 % du quota gratuit quotidien de 10 000, avant même les échecs et les relances. Une vidéo d'1 h par jour passerait à peine ; des pages plus courtes à l'écran ne passeraient plus.
+   Secrets : `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GEMINI_API_KEY` (et `YT_*` seulement si l'envoi est coché).
+   **Vérifié ici** : toute la logique avec de faux services et le vrai FFmpeg (3 pages, vidéo 1280×720 H.264/AAC de la bonne durée), le chemin d'échec (quota atteint : arrêt propre, code de sortie 1, rapport expliquant l'échec). **Non vérifié** : le respect du format JSON par Gemini, l'accès à Edge TTS depuis GitHub Actions, le rendu réel des pages, et les durées réelles.
 
 ## Ce qui n'a pas pu être exécuté ici
 

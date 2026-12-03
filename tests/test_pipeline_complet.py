@@ -87,11 +87,19 @@ def valider_histoire(texte: str) -> dict:
     texte = texte.strip()
     texte = re.sub(r"^```(?:json)?\s*|\s*```$", "", texte)
     histoire = json.loads(texte)
+    # Certains modèles renvoient une liste : [ {titre, pages} ] ou directement la liste des pages.
+    if isinstance(histoire, list):
+        if histoire and isinstance(histoire[0], dict) and "pages" in histoire[0]:
+            histoire = histoire[0]
+        else:
+            histoire = {"titre": "Sans titre", "pages": histoire}
     pages = histoire.get("pages")
     if not isinstance(pages, list) or len(pages) < 2:
         raise ValueError("Moins de 2 pages dans la réponse")
     propres = []
     for page in pages[:NB_PAGES]:
+        if not isinstance(page, dict):
+            raise ValueError("Une page n'est pas un objet JSON")
         narration = str(page.get("narration", "")).strip()
         cases = [str(c).strip() for c in page.get("cases", []) if str(c).strip()]
         if not narration or len(cases) < 2:

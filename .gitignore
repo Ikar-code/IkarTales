@@ -1,7 +1,2 @@
 out/
 __pycache__/
-*.pyc
-.env
-.env.*
-*.wav
-*.mp4

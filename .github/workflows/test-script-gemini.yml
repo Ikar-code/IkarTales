@@ -11,7 +11,7 @@ on:
         default: "1500"
       modele:
         description: "Modèle Gemini"
-        default: "gemini-2.5-flash"
+        default: "gemini-3.5-flash-lite"
 
 permissions:
   contents: read

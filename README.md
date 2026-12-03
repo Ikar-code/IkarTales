@@ -40,7 +40,6 @@ Rien de cela n'est figé : voir [docs/cahier-des-charges.md](docs/cahier-des-cha
 - [docs/decisions.md](docs/decisions.md) : journal des décisions et des risques.
 - [docs/tests-faisabilite.md](docs/tests-faisabilite.md) : comment lancer les huit tests (le Test 8 enchaîne toute la chaîne en un seul essai) et quelles clés préparer.
 - [docs/references.md](docs/references.md) : systèmes existants analysés (Manwha-Recap-Kit) et ce qu'on peut en reprendre.
-- `pipeline/` : démo de bout en bout (script → voix → images → vidéo MP4). Workflow « Pipeline démo ».
 - `tests/` : scripts des tests de faisabilité.
 - `.github/workflows/` : un workflow par test, à lancer à la main depuis l'onglet Actions.
 

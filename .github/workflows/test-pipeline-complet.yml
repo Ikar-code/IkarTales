@@ -13,8 +13,8 @@ on:
         description: "Voix : edge ou kokoro"
         default: "edge"
       modele_gemini:
-        description: "Modèle Gemini (vide = choisi automatiquement)"
-        default: ""
+        description: "Modèle Gemini (500 requêtes par jour sur ton compte)"
+        default: "gemini-3.5-flash-lite"
       envoyer_youtube:
         description: "Envoyer la vidéo en privé sur YouTube à la fin ?"
         type: boolean
